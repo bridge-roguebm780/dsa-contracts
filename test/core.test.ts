@@ -1,5 +1,6 @@
 import { expect } from "chai";
 import hre from "hardhat";
+import { ethers } from "hardhat";
 const { web3, deployments, waffle } = hre;
 const { provider, deployContract } = waffle;
 
@@ -12,10 +13,14 @@ import getMasterSigner from "../scripts/getMasterSigner";
 import addresses from "../scripts/constant/addresses";
 import abis from "../scripts/constant/abis";
 
-const compoundArtifact = require("../artifacts/contracts/v2/connectors/test/compound.test.sol/ConnectCompound.json");
-const connectAuth = require("../artifacts/contracts/v2/connectors/test/auth.test.sol/ConnectV2Auth.json");
-const defaultTest2 = require("../artifacts/contracts/v2/accounts/test/implementation_default.v2.test.sol/InstaDefaultImplementationV2.json");
-const { ethers } = require("hardhat");
+import { ConnectCompound__factory } from "../typechain";
+import { ConnectV2Auth__factory } from "../typechain";
+import { InstaDefaultImplementationV2__factory } from "../typechain";
+
+// const compoundArtifact = require("../artifacts/contracts/v2/connectors/test/compound.test.sol/ConnectCompound.json");
+// const connectAuth = require("../artifacts/contracts/v2/connectors/test/auth.test.sol/ConnectV2Auth.json");
+// const defaultTest2 = require("../artifacts/contracts/v2/accounts/test/implementation_default.v2.test.sol/InstaDefaultImplementationV2.json");
+// const { ethers } = require("hardhat");
 
 describe("Core", function () {
   const address_zero = "0x0000000000000000000000000000000000000000";
@@ -83,7 +88,7 @@ describe("Core", function () {
 
     instaAccountV2DefaultImplV2 = await deployContract(
       masterSigner,
-      defaultTest2,
+      InstaDefaultImplementationV2__factory,
       []
     );
   });
@@ -525,10 +530,18 @@ describe("Core", function () {
 
   describe("Connectors", function () {
     before(async function () {
-      compound = await deployContract(masterSigner, compoundArtifact, []);
-      authV3 = await deployContract(masterSigner, connectAuth, []);
-      authV4 = await deployContract(masterSigner, connectAuth, []);
-      compound2 = await deployContract(masterSigner, compoundArtifact, []);
+      compound = await deployContract(
+        masterSigner,
+        ConnectCompound__factory,
+        []
+      );
+      authV3 = await deployContract(masterSigner, ConnectV2Auth__factory, []);
+      authV4 = await deployContract(masterSigner, ConnectV2Auth__factory, []);
+      compound2 = await deployContract(
+        masterSigner,
+        ConnectCompound__factory,
+        []
+      );
     });
 
     it("Connector adding should work", async function () {
